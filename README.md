@@ -4,18 +4,18 @@
   <p><strong>Minimalist, fast Minecraft launcher built with Rust &amp; Tauri v2.</strong></p>
 
   <p>
-    <a href="https://github.com/pavlozuiev/flyLauncher/releases/latest">
-      <img src="https://img.shields.io/github/v/release/pavlozuiev/flyLauncher?style=flat-square&color=b91c3c&label=Release" alt="Latest Release" />
+    <a href="https://github.com/itsflyzes/flyLauncher/releases/latest">
+      <img src="https://img.shields.io/github/v/release/itsflyzes/flyLauncher?style=flat-square&color=b91c3c&label=Release" alt="Latest Release" />
     </a>
     <a href="LICENSE">
-      <img src="https://img.shields.io/github/license/pavlozuiev/flyLauncher?style=flat-square&color=262626&label=License" alt="GPL-3.0 License" />
+      <img src="https://img.shields.io/github/license/itsflyzes/flyLauncher?style=flat-square&color=262626&label=License" alt="GPL-3.0 License" />
     </a>
     <img src="https://img.shields.io/badge/Platform-Windows%20x64-1a1a1a?style=flat-square" alt="Windows x64" />
     <img src="https://img.shields.io/badge/Stack-Rust%20%2B%20Tauri%20v2-1a1a1a?style=flat-square" alt="Rust + Tauri v2" />
   </p>
 
   <p>
-    <a href="https://github.com/pavlozuiev/flyLauncher/releases/latest"><strong>⬇ Download Windows Installer (.exe)</strong></a>
+    <a href="https://github.com/itsflyzes/flyLauncher/releases/latest"><strong>⬇ Download Windows Installer (.exe)</strong></a>
     &nbsp;•&nbsp;
     <a href="#features">Features</a>
     &nbsp;•&nbsp;
@@ -64,7 +64,7 @@
       <sub><b>AI Modpack &amp; Quest Builder</b></sub>
     </td>
     <td align="center">
-      <img src="docs/screenshots/mods.png" alt="Modrinth &amp; CurseForge Browser" width="420" /><br />
+      <img src="docs/screenshots/mods.png" alt="Modrinth & CurseForge Browser" width="420" /><br />
       <sub><b>Modrinth &amp; CurseForge Browser</b></sub>
     </td>
   </tr>
@@ -74,7 +74,7 @@
       <sub><b>Play with Friends (LAN Tunnel)</b></sub>
     </td>
     <td align="center">
-      <img src="docs/screenshots/settings.png" alt="Settings &amp; Themes" width="420" /><br />
+      <img src="docs/screenshots/settings.png" alt="Settings & Themes" width="420" /><br />
       <sub><b>Settings, Themes &amp; Verification</b></sub>
     </td>
   </tr>
@@ -105,7 +105,7 @@ Instead of blindly downloading mod lists that crash at startup, flyLauncher sepa
 
 ## Installation
 
-1. Open the [**Releases**](https://github.com/pavlozuiev/flyLauncher/releases/latest) page.
+1. Open the [**Releases**](https://github.com/itsflyzes/flyLauncher/releases/latest) page.
 2. Download `flyLauncher_1.0.0_x64-setup.exe`.
 3. Run the installer (installs for the current user — no administrator rights required).
 
@@ -147,6 +147,6 @@ cargo test ai_modpack::tests -- --nocapture
 
 ## License
 
-Copyright (C) 2026 **pavlozuiev**.
+Copyright (C) 2026 **itsflyzes**.
 
 This project is licensed under the **GNU General Public License v3.0** — see the [LICENSE](LICENSE) file for details.
