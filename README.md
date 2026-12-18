@@ -64,7 +64,7 @@
       <sub><b>AI Modpack &amp; Quest Builder</b></sub>
     </td>
     <td align="center">
-      <img src="docs/screenshots/mods.png" alt="Modrinth & CurseForge Browser" width="420" /><br />
+      <img src="docs/screenshots/mods.png" alt="Modrinth &amp; CurseForge Browser" width="420" /><br />
       <sub><b>Modrinth &amp; CurseForge Browser</b></sub>
     </td>
   </tr>
@@ -74,7 +74,7 @@
       <sub><b>Play with Friends (LAN Tunnel)</b></sub>
     </td>
     <td align="center">
-      <img src="docs/screenshots/settings.png" alt="Settings & Themes" width="420" /><br />
+      <img src="docs/screenshots/settings.png" alt="Settings &amp; Themes" width="420" /><br />
       <sub><b>Settings, Themes &amp; Verification</b></sub>
     </td>
   </tr>
@@ -142,14 +142,6 @@ src-tauri/target/release/bundle/nsis/flyLauncher_1.0.0_x64-setup.exe
 cd src-tauri
 cargo test ai_modpack::tests -- --nocapture
 ```
-
----
-
-## Self-Hosting the AI Proxy
-
-The launcher binary never embeds any upstream AI provider API key. AI requests are sent through a lightweight proxy configured in `src-tauri/src/core/ai_config.rs` using a random per-install token for rate limiting.
-
-A ready-to-deploy **Cloudflare Worker** proxy is included in `proxy/` — see [`proxy/PROXY_DEPLOY.md`](proxy/PROXY_DEPLOY.md) for deployment instructions.
 
 ---
 
