@@ -1,0 +1,36 @@
+[package]
+name = "flylauncher"
+version = "1.0.0"
+description = "flyLauncher — Lightweight Rust + Tauri v2 Minecraft Launcher"
+edition = "2021"
+
+[lib]
+name = "flylauncher_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "process", "time", "sync", "fs", "io-util", "net"] }
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls", "charset"] }
+uuid = { version = "1", features = ["v3", "v4"] }
+sysinfo = "0.31"
+rfd = "0.15"
+open = "5"
+base64 = "0.22"
+regex = "1"
+sha1 = "0.10"
+sha2 = "0.10"
+hmac = "0.12"
+zip = { version = "2", default-features = false, features = ["deflate"] }
+
+[profile.release]
+opt-level = "z"
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true

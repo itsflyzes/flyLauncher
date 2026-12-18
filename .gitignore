@@ -1,0 +1,6 @@
+src-tauri/target/
+node_modules/
+.env
+.dev.vars
+*.log
+*.tmp

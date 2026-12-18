@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>flyLauncher</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <canvas id="snow-canvas" class="snow-canvas" aria-hidden="true"></canvas>
+  <!-- ==================== SCREEN 1: LOGIN ==================== -->
+  <section id="login-screen" class="screen">
+    <div class="login-card">
+      <div class="wordmark wordmark-lg">
+        <span class="wm-fly">f l y</span><span class="wm-launcher">L a u n c h e r</span>
+      </div>
+      <p id="login-subtitle" class="subtitle">Checking saved session...</p>
+
+      <div class="auth-switcher" role="tablist">
+        <button class="auth-tab" data-mode="microsoft" type="button">Microsoft</button>
+        <button class="auth-tab active" data-mode="elyby" type="button">Ely.by</button>
+        <button class="auth-tab" data-mode="guest" type="button">Guest</button>
+      </div>
+
+      <!-- Ely.by Form -->
+      <div id="form-elyby" class="auth-form">
+        <input id="ely-username" class="input" type="text" placeholder="Login or Email" autocomplete="username" />
+        <input id="ely-password" class="input" type="password" placeholder="Password (or password:2fa_code)" autocomplete="current-password" />
+        <button id="btn-login-ely" class="btn btn-primary btn-block" type="button">Log in with Ely.by</button>
+      </div>
+
+      <!-- Microsoft Form -->
+      <div id="form-microsoft" class="auth-form hidden">
+        <label class="field-label" for="ms-client-id">Azure App Client ID (official Microsoft login)</label>
+        <input id="ms-client-id" class="input input-sm" type="text" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" />
+
+        <div id="ms-code-box" class="ms-code-box hidden">
+          <span id="ms-code-value" class="ms-code-value">--------</span>
+          <button id="btn-ms-copy-open" class="btn btn-secondary btn-sm" type="button">Copy &amp; Open</button>
+        </div>
+
+        <p id="ms-hint" class="hint-text">Sign in via microsoft.com/link using a one-time code.</p>
+        <button id="btn-login-ms" class="btn btn-primary btn-block" type="button">Sign in with Microsoft</button>
+      </div>
+
+      <!-- Guest Form -->
+      <div id="form-guest" class="auth-form hidden">
+        <input id="guest-nickname" class="input" type="text" placeholder="Nickname (3-16 chars, e.g. Player123)" maxlength="16" />
+        <p class="hint-text">Offline mode — play singleplayer, LAN worlds, and offline servers without an account.</p>
+        <button id="btn-login-guest" class="btn btn-primary btn-block" type="button">Continue as Guest</button>
+      </div>
+
+      <p id="login-error" class="error-text"></p>
+    </div>
+  </section>
+
+  <!-- ==================== SCREEN 2: MAIN ==================== -->
+  <section id="main-screen" class="screen hidden">
+    <!-- Top Bar -->
+    <header class="top-bar">
+      <div class="top-left">
+        <div class="wordmark wordmark-sm">
+          <span class="wm-fly">f l y</span><span class="wm-launcher">L a u n c h e r</span>
+        </div>
+        <div class="v-divider"></div>
+        <div id="avatar-box" class="avatar-box"></div>
+        <span id="nickname-label" class="nickname">Player</span>
+        <span id="account-badge" class="badge-muted">Ely.by</span>
+      </div>
+      <div class="top-right">
+        <button id="btn-open-skins" class="btn btn-secondary btn-hdr" type="button">Skins</button>
+        <button id="btn-open-settings" class="btn btn-secondary btn-hdr" type="button">Settings</button>
+        <button id="btn-logout" class="btn btn-secondary btn-hdr" type="button">Log out</button>
+      </div>
+    </header>
+
+    <!-- Full-Width Tabs -->
+    <nav class="tab-bar" role="tablist">
+      <button class="nav-tab active" data-tab="play" type="button">Play</button>
+      <button class="nav-tab" data-tab="mods" type="button">Mods</button>
+      <button class="nav-tab" data-tab="friends" type="button">Friends</button>
+    </nav>
+
+    <!-- Tab 1: Play -->
+    <main id="tab-play" class="tab-panel card">
+      <div class="play-inner">
+        <div class="row-between mb-6">
+          <span class="micro-label">LOADER &amp; MINECRAFT VERSION</span>
+          <span id="ram-badge" class="micro-label">RAM: 4096 MB</span>
+        </div>
+
+        <div class="version-row">
+          <select id="loader-select" class="select loader-select" disabled>
+            <option value="Vanilla">Vanilla</option>
+            <option value="OptiFine">OptiFine</option>
+            <option value="Fabric">Fabric</option>
+            <option value="Quilt">Quilt</option>
+            <option value="Forge">Forge</option>
+            <option value="ForgeOptiFine">ForgeOptiFine</option>
+            <option value="NeoForge">NeoForge</option>
+          </select>
+          <select id="version-select" class="select flex-1" disabled>
+            <option value="">Loading versions...</option>
+          </select>
+          <button id="btn-open-game-dir" class="btn btn-icon" title="Active profile game folder" aria-label="Open game folder" type="button">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/>
+            </svg>
+          </button>
+          <button id="btn-open-mods-dir" class="btn btn-icon" title="Active profile mods folder" aria-label="Open mods folder" type="button">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M19.439 7.85c-.049.322.059.648.289.878l1.568 1.568c.47.47.706 1.087.706 1.704s-.235 1.233-.706 1.704l-1.611 1.611a.98.98 0 0 1-.837.276c-.47-.07-.802-.48-.968-.925a2.501 2.501 0 1 0-3.214 3.214c.446.166.855.497.925.968a.979.979 0 0 1-.276.837l-1.61 1.61a2.404 2.404 0 0 1-1.705.707 2.402 2.402 0 0 1-1.704-.706l-1.568-1.568a1.026 1.026 0 0 0-.877-.29c-.493.074-.84.504-1.02.968a2.5 2.5 0 1 1-3.237-3.237c.464-.18.894-.527.967-1.02a1.026 1.026 0 0 0-.289-.877l-1.568-1.568A2.402 2.402 0 0 1 1.998 12c0-.617.236-1.234.706-1.704L4.23 8.77c.24-.24.581-.353.917-.303.515.077.877.528 1.073 1.01a2.5 2.5 0 1 0 3.259-3.259c-.482-.196-.933-.558-1.01-1.073-.05-.336.062-.676.303-.917l1.525-1.525A2.402 2.402 0 0 1 12 1.998c.617 0 1.234.236 1.704.706l1.568 1.568c.23.23.556.338.877.29.493-.074.84-.504 1.02-.968a2.5 2.5 0 1 1 3.237 3.237c-.464.18-.894.527-.967 1.02Z"/>
+            </svg>
+          </button>
+        </div>
+
+        <p id="profile-info" class="profile-info">Loading versions...</p>
+
+        <div class="filters-row">
+          <label class="check-label"><input id="cb-releases" type="checkbox" checked /> <span>Releases</span></label>
+          <label class="check-label"><input id="cb-snapshots" type="checkbox" /> <span>Snapshots</span></label>
+          <label class="check-label"><input id="cb-old" type="checkbox" /> <span>Old (alpha/beta)</span></label>
+        </div>
+
+        <button id="btn-play" class="btn btn-primary btn-play" type="button" disabled>Play</button>
+
+        <div class="tools-row">
+          <button id="btn-repair" class="btn btn-secondary btn-tool" type="button" disabled>Repair</button>
+          <button id="btn-disable-mods" class="btn btn-secondary btn-tool" type="button">Disable all mods</button>
+          <button id="btn-open-logs" class="btn btn-secondary btn-tool" type="button">Open logs</button>
+          <button id="btn-delete-version" class="btn btn-secondary btn-tool btn-tool-danger" type="button" disabled>Delete version</button>
+        </div>
+      </div>
+    </main>
+
+    <!-- Tab 2: Mods -->
+    <main id="tab-mods" class="tab-panel mods-card hidden">
+      <div class="mods-top-bar">
+        <div class="mods-subtabs" role="tablist">
+          <button id="subtab-browse" class="mods-subtab active" data-subtab="browse" type="button">Browse</button>
+          <button id="subtab-installed" class="mods-subtab" data-subtab="installed" type="button">Installed</button>
+          <button id="subtab-ai" class="mods-subtab mods-subtab-ai" data-subtab="ai" type="button">✦ AI Modpack</button>
+        </div>
+        <span id="mods-target-badge" class="mods-target-badge">Target: 1.20.1 • Vanilla</span>
+      </div>
+
+      <!-- Browse Sub-tab -->
+      <div id="mods-view-browse" class="mods-view">
+        <div class="mods-search-row">
+          <input id="mods-search-input" class="input input-sm flex-1" type="text" placeholder="Search mods, modpacks, resourcepacks, shaders..." />
+          <select id="mods-type-select" class="select select-sm mods-type-select">
+            <option value="mod">Mods</option>
+            <option value="modpack">Modpacks (.mrpack)</option>
+            <option value="resourcepack">Resourcepacks</option>
+            <option value="shader">Shaders</option>
+          </select>
+          <select id="mods-source-select" class="select select-sm mods-source-select">
+            <option value="modrinth">Modrinth</option>
+            <option value="curseforge">CurseForge</option>
+          </select>
+          <button id="btn-mods-search" class="btn btn-primary btn-sm" type="button">Search</button>
+        </div>
+
+        <p id="mods-browse-status" class="mods-status-line"></p>
+
+        <div id="mods-results-list" class="mods-scroll-list"></div>
+
+        <div class="mods-pager-row">
+          <button id="btn-mods-prev" class="btn btn-secondary btn-sm" type="button" disabled>Previous</button>
+          <span id="mods-page-info" class="micro-label">Page 1</span>
+          <button id="btn-mods-next" class="btn btn-secondary btn-sm" type="button" disabled>Next</button>
+        </div>
+      </div>
+
+      <!-- Installed Sub-tab -->
+      <div id="mods-view-installed" class="mods-view hidden">
+        <div class="row-between mb-6">
+          <span id="mods-installed-folder" class="micro-label">Folder: .mylauncher/mods</span>
+          <button id="btn-mods-refresh-installed" class="btn btn-secondary btn-sm" type="button">Refresh</button>
+        </div>
+
+        <div id="mods-installed-list" class="mods-scroll-list"></div>
+
+        <div id="mods-packs-section" class="mods-packs-section hidden">
+          <div class="micro-label mb-4">INSTALLED MODPACKS</div>
+          <div id="mods-packs-list" class="mods-packs-list"></div>
+        </div>
+      </div>
+
+      <!-- AI Modpack Generator Sub-tab -->
+      <div id="mods-view-ai" class="mods-view hidden">
+        <div class="ai-prompt-box">
+          <div class="ai-prompt-top">
+            <input id="ai-prompt-input" class="input input-sm flex-1" type="text" placeholder="Describe your modpack in any language (e.g. Dark fantasy RPG with bosses, magic &amp; dungeons)..." />
+            <button id="btn-ai-generate" class="btn btn-primary btn-sm ai-gen-btn" type="button">✦ Generate</button>
+            <button id="btn-ai-cancel" class="btn btn-danger btn-sm hidden" type="button">Cancel</button>
+            <button id="btn-ai-conflict-lab" class="btn btn-secondary btn-sm hidden" type="button" title="Dev-only: run Tech &amp; RPG Conflict Lab matrix">Lab</button>
+          </div>
+          <div class="ai-controls-row">
+            <select id="ai-loader-select" class="select select-sm ai-loader-select" title="Mod Loader">
+              <option value="Forge">Forge</option>
+              <option value="Fabric">Fabric</option>
+              <option value="NeoForge">NeoForge</option>
+              <option value="Quilt">Quilt</option>
+            </select>
+            <select id="ai-mc-select" class="select select-sm ai-mc-select" title="Minecraft Version">
+              <option value="1.21.1" selected>1.21.1 (Recommended)</option>
+              <option value="1.21.4">1.21.4</option>
+              <option value="1.20.1">1.20.1 (Recommended)</option>
+              <option value="1.19.2">1.19.2 (Recommended)</option>
+              <option value="1.18.2">1.18.2 (Recommended)</option>
+              <option value="1.16.5">1.16.5 (Recommended)</option>
+            </select>
+            <span id="ai-compat-icon" class="ai-compat-icon hidden" title="">!</span>
+            <label class="ai-count-wrap" title="Minimum number of CONTENT mods (auto-added libraries are not counted)">
+              <span class="micro-label">Min mods:</span>
+              <select id="ai-mod-count" class="select select-sm ai-count-select">
+                <option value="15" selected>15+</option>
+                <option value="30">30+</option>
+                <option value="50">50+</option>
+                <option value="100">100+</option>
+                <option value="200">200+</option>
+                <option value="300">300+</option>
+              </select>
+            </label>
+            <label class="ai-quest-check" title="Pause after Agent 1 so you can review and edit the English ModpackBrief before building">
+              <input id="cb-ai-review-brief" type="checkbox" />
+              <span>Review brief</span>
+            </label>
+            <label class="ai-quest-check ai-quest-check-tight" title="Generate FTB Quests scaled to your content mod count">
+              <input id="cb-ai-quests" type="checkbox" checked />
+              <span id="ai-quests-toggle-label">FTB Quests</span>
+            </label>
+          </div>
+          <div id="ai-compat-banner" class="ai-compat-banner hidden"></div>
+        </div>
+
+        <!-- Stage Progress List -->
+        <div id="ai-stages-bar" class="ai-stages-bar hidden">
+          <div class="ai-stage-pill" data-stage="enhance"><span class="ai-stage-dot"></span><span>Improving prompt</span></div>
+          <div class="ai-stage-pill" data-stage="catalog"><span class="ai-stage-dot"></span><span>Searching mods</span></div>
+          <div class="ai-stage-pill" data-stage="architect"><span class="ai-stage-dot"></span><span>Selecting mods</span></div>
+          <div class="ai-stage-pill" data-stage="deps"><span class="ai-stage-dot"></span><span>Resolving deps</span></div>
+          <div class="ai-stage-pill" data-stage="validate"><span class="ai-stage-dot"></span><span>Checking conflicts</span></div>
+          <div class="ai-stage-pill" data-stage="test"><span class="ai-stage-dot"></span><span id="ai-stage-test-label">Test launch</span></div>
+        </div>
+
+        <!-- Collapsible Improved Prompt / Brief Review Box -->
+        <details id="ai-brief-details" class="ai-brief-details hidden">
+          <summary class="ai-brief-summary">
+            <span>Improved prompt (Agent 1 Brief)</span>
+            <span id="ai-brief-pill" class="micro-label">Ready</span>
+          </summary>
+          <div class="ai-brief-body">
+            <textarea id="ai-brief-editor" class="ai-brief-editor" spellcheck="false" placeholder="Structured ModpackBrief JSON..."></textarea>
+            <div id="ai-brief-actions" class="ai-brief-actions hidden">
+              <span class="micro-label">Edit JSON fields if desired, then continue building the verified catalog.</span>
+              <button id="btn-ai-continue-brief" class="btn btn-primary btn-sm" type="button">Continue with Brief</button>
+            </div>
+          </div>
+        </details>
+
+        <div class="ai-status-row">
+          <p id="ai-status" class="mods-status-line flex-1">Enter a theme prompt and click ✦ Generate to build a validated modpack.</p>
+          <button id="btn-ai-status-retry" class="btn btn-secondary btn-sm hidden" type="button">Retry</button>
+        </div>
+
+        <div id="ai-result-panel" class="ai-result-panel hidden">
+          <div class="ai-result-header">
+            <div class="ai-result-title-wrap">
+              <input id="ai-pack-name-input" class="input input-sm ai-pack-name-input" type="text" placeholder="Modpack Name" />
+              <span id="ai-engine-badge" class="ai-engine-badge">AI</span>
+            </div>
+            <div class="ai-result-actions">
+              <div class="pill-group" role="tablist">
+                <button id="btn-ai-preview-mods" class="pill-btn active" type="button">Mods (0)</button>
+                <button id="btn-ai-preview-quests" class="pill-btn" type="button">Quests (0)</button>
+                <button id="btn-ai-preview-report" class="pill-btn" type="button">Validation</button>
+              </div>
+              <button id="btn-ai-regenerate" class="btn btn-secondary btn-sm" type="button" title="Regenerate respecting locked &amp; excluded mods">Regenerate</button>
+              <button id="btn-ai-install" class="btn btn-primary btn-sm ai-install-btn" type="button">Install Modpack</button>
+            </div>
+          </div>
+
+          <div id="ai-failure-banner" class="ai-failure-banner hidden">
+            <div class="ai-failure-text">
+              <strong>Validation Failed — Install Blocked</strong>
+              <span id="ai-failure-msg">The pack has unresolved validation or smoke-test errors and cannot be installed.</span>
+            </div>
+            <div class="ai-failure-actions">
+              <button id="btn-ai-fail-retry" class="btn btn-primary btn-sm" type="button">Try again</button>
+              <button id="btn-ai-fail-logs" class="btn btn-secondary btn-sm" type="button">Open logs</button>
+            </div>
+          </div>
+
+          <div id="ai-harness-banner" class="ai-warn-banner hidden">
+            <div class="ai-warn-text">
+              <strong>Test Environment Problem (UNVERIFIED)</strong>
+              <span id="ai-harness-msg">The pack passed V1-V7 without changes, but the test server could not boot.</span>
+            </div>
+            <div class="ai-failure-actions">
+              <button id="btn-ai-fallback-deep-check" class="btn btn-primary btn-sm hidden" type="button">Run Deep Check (S2)</button>
+              <button id="btn-ai-harness-logs" class="btn btn-secondary btn-sm" type="button">Open logs</button>
+            </div>
+          </div>
+
+          <div id="ai-shortfall-banner" class="ai-warn-banner hidden">
+            <div class="ai-warn-text">
+              <strong id="ai-shortfall-msg">Min mods could not be met after conflict repair.</strong>
+            </div>
+          </div>
+
+          <div class="ai-meta-strip">
+            <div class="ai-meta-row">
+              <span id="ai-verify-badge" class="ai-verify-badge unverified">Unverified</span>
+              <span id="ai-pack-summary" class="ai-pack-summary"></span>
+            </div>
+            <span id="ai-audit-line" class="ai-audit-line hidden"></span>
+          </div>
+
+          <div id="ai-mods-list" class="mods-scroll-list"></div>
+          <div id="ai-quests-list" class="mods-scroll-list hidden"></div>
+          <div id="ai-report-view" class="mods-scroll-list hidden"></div>
+        </div>
+
+        <div id="ai-empty-state" class="ai-empty-state">
+          <div class="ai-empty-title">✦ AI Modpack &amp; Quest Builder</div>
+          <p class="ai-empty-desc">Describe your Minecraft modpack in any language and choose a minimum content mod count. The AI proposes from a verified Modrinth catalog, while deterministic validators check dependencies, incompatibilities, JAR identities, and hashes.</p>
+          <div class="ai-examples">
+            <button class="ai-example-chip" type="button" data-prompt="Dark fantasy RPG with challenging bosses, deep magic systems, mega-dungeons, and smooth combat progression">Dark fantasy RPG</button>
+            <button class="ai-example-chip" type="button" data-prompt="Tech modpack centered on kinetic automation, machinery, factories, energy networks, and smart storage">Tech + Create</button>
+            <button class="ai-example-chip" type="button" data-prompt="Horror survival modpack with relentless nighttime threats, terrifying soundscape, and scarce resources">Horror survival</button>
+            <button class="ai-example-chip" type="button" data-prompt="Cozy sandbox modpack focused on farming, cooking, interior decoration, building palettes, and scenic biomes">Cozy + decor</button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Tab 3: Friends -->
+    <main id="tab-friends" class="tab-panel friends-card hidden">
+      <div class="friends-header">
+        <div class="friends-header-text">
+          <h2 class="friends-title">Play with Friends</h2>
+          <p class="friends-subtitle">Open your Minecraft world to LAN (Esc &rarr; Open to LAN), then start the tunnel and share the IP.</p>
+        </div>
+        <span id="friends-pill" class="friends-pill offline">Offline</span>
+      </div>
+
+      <div class="friends-scroll">
+        <!-- Box 1: LAN Port & Controls -->
+        <div class="friends-box">
+          <div class="row-between mb-6">
+            <span class="micro-label">LOCAL MINECRAFT LAN PORT</span>
+            <span id="friends-port-state" class="micro-label">Idle</span>
+          </div>
+          <div class="friends-row">
+            <input id="friends-port-input" class="input input-sm friends-port-input" type="number" min="1" max="65535" placeholder="e.g. 25565" />
+            <button id="btn-friends-detect" class="btn btn-secondary btn-sm" type="button">Auto-detect</button>
+            <button id="btn-friends-toggle" class="btn btn-primary btn-sm friends-toggle-btn" type="button">Start Tunnel</button>
+          </div>
+          <p id="friends-port-hint" class="friends-hint">Click Auto-detect after opening a world to LAN, or enter the port manually.</p>
+        </div>
+
+        <!-- Box 2: Shareable Public IP -->
+        <div class="friends-box">
+          <div class="row-between mb-6">
+            <span class="micro-label">PUBLIC ADDRESS FOR FRIENDS (DIRECT IPv4)</span>
+            <span class="micro-label">Multiplayer &rarr; Direct Connection</span>
+          </div>
+          <div class="friends-row">
+            <div id="friends-address-display" class="friends-address-box">Not connected</div>
+            <button id="btn-friends-copy" class="btn btn-secondary btn-sm friends-copy-btn" type="button" disabled>Copy IP</button>
+          </div>
+          <p id="friends-status-msg" class="friends-hint">Tunnel is offline. Friends do not need any VPN or extra software.</p>
+        </div>
+
+        <!-- Box 3: Collapsible Advanced Relay & Log -->
+        <details class="friends-advanced">
+          <summary class="friends-advanced-summary">Advanced relay settings (Pinggy / custom bore server) &amp; log</summary>
+          <div class="friends-advanced-body">
+            <div class="friends-adv-grid">
+              <div class="friends-field">
+                <label class="micro-label" for="friends-server-input">RELAY SERVER</label>
+                <input id="friends-server-input" class="input input-sm" type="text" value="free.pinggy.io" placeholder="free.pinggy.io or host:7835" />
+              </div>
+              <div class="friends-field">
+                <label class="micro-label" for="friends-secret-input">TOKEN / SECRET (OPTIONAL)</label>
+                <input id="friends-secret-input" class="input input-sm" type="password" placeholder="Pinggy token or bore secret" />
+              </div>
+              <button id="btn-friends-reset-relay" class="btn btn-secondary btn-sm" type="button" title="Reset to free.pinggy.io">Default</button>
+            </div>
+            <textarea id="friends-log-box" class="friends-log-box" readonly spellcheck="false" placeholder="Tunnel output log will appear here..."></textarea>
+          </div>
+        </details>
+      </div>
+    </main>
+
+    <!-- Collapsible Bottom Progress & Error Panel -->
+    <footer id="progress-panel" class="progress-panel hidden">
+      <div class="row-between mb-4">
+        <span id="progress-status" class="progress-text">Ready</span>
+        <span id="progress-percent" class="progress-text">0%</span>
+      </div>
+      <div class="progress-track">
+        <div id="progress-fill" class="progress-fill"></div>
+      </div>
+      <p id="progress-error" class="progress-error"></p>
+    </footer>
+  </section>
+
+  <!-- ==================== SKINS OVERLAY ==================== -->
+  <div id="skins-overlay" class="overlay hidden">
+    <div class="skins-dialog">
+      <div class="row-between mb-10">
+        <div class="skins-title-wrap">
+          <h2 class="dialog-title mb-0">Skins</h2>
+          <span id="skins-source-badge" class="badge-muted">Online Catalog</span>
+        </div>
+        <div class="skins-header-right">
+          <div class="pill-group" role="group" aria-label="Skin model">
+            <button id="btn-skin-classic" class="pill-btn active" type="button">Classic</button>
+            <button id="btn-skin-slim" class="pill-btn" type="button">Slim</button>
+          </div>
+          <button id="btn-skins-close" class="btn btn-secondary btn-sm" type="button">Close</button>
+        </div>
+      </div>
+
+      <div class="skins-toolbar">
+        <input id="skins-search-input" class="input input-sm flex-1" type="text" placeholder="Search online skins or enter Minecraft nickname..." />
+        <button id="btn-skins-search" class="btn btn-primary btn-sm" type="button">Search</button>
+        <button id="btn-skins-upload" class="btn btn-secondary btn-sm" type="button">Upload PNG</button>
+        <button id="btn-skins-reset" class="btn btn-secondary btn-sm" type="button" title="Reset offline skin to default">Reset</button>
+        <button id="btn-skins-folder" class="btn btn-secondary btn-sm" type="button">Folder</button>
+      </div>
+
+      <p id="skins-status" class="skins-status-line"></p>
+
+      <div id="skins-grid" class="skins-grid"></div>
+
+      <div class="skins-pager">
+        <button id="btn-skins-prev" class="btn btn-secondary btn-sm" type="button" disabled>Previous</button>
+        <span id="skins-page-info" class="micro-label">Page 1</span>
+        <button id="btn-skins-next" class="btn btn-secondary btn-sm" type="button" disabled>Next</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SETTINGS OVERLAY ==================== -->
+  <div id="settings-overlay" class="overlay hidden">
+    <div class="settings-dialog">
+      <div class="row-between mb-12">
+        <h2 class="dialog-title mb-0">Settings</h2>
+        <div class="theme-picker" role="radiogroup" aria-label="Launcher Theme">
+          <span class="micro-label">Theme</span>
+          <button id="btn-theme-dark" class="theme-swatch theme-swatch-dark active" type="button" title="Black theme" aria-label="Black theme"></button>
+          <button id="btn-theme-crimson" class="theme-swatch theme-swatch-crimson" type="button" title="Dark Crimson theme" aria-label="Dark Crimson theme"></button>
+          <button id="btn-theme-transparent" class="theme-swatch theme-swatch-transparent" type="button" title="Transparent glass theme (Windows)" aria-label="Transparent theme"></button>
+          <div class="theme-sep" aria-hidden="true"></div>
+          <button id="btn-snow-toggle" class="snow-toggle-btn active" type="button" title="Falling snow animation" aria-label="Toggle falling snow">❄</button>
+        </div>
+      </div>
+
+      <!-- RAM -->
+      <div class="row-between mb-4">
+        <span class="setting-label">Allocated RAM</span>
+        <span id="set-ram-val" class="setting-value">4096 MB (4.0 GB)</span>
+      </div>
+      <input id="set-ram-slider" class="slider mb-12" type="range" min="1024" max="8192" step="512" value="4096" />
+
+      <!-- Game Folder -->
+      <label class="setting-label mb-4" for="set-game-dir">Game Folder</label>
+      <div class="input-row mb-12">
+        <input id="set-game-dir" class="input input-sm flex-1" type="text" />
+        <button id="btn-browse-game" class="btn btn-secondary btn-sm" type="button">Browse</button>
+        <button id="btn-default-game" class="btn btn-secondary btn-sm text-muted" type="button">Default</button>
+      </div>
+
+      <!-- Java Path -->
+      <div class="row-between mb-6">
+        <span class="setting-label">Java Path</span>
+        <div class="pill-group">
+          <button id="btn-java-auto" class="pill-btn active" type="button">Auto</button>
+          <button id="btn-java-custom" class="pill-btn" type="button">Custom</button>
+        </div>
+      </div>
+      <div class="input-row mb-4">
+        <input id="set-java-path" class="input input-sm flex-1" type="text" placeholder="Path to java.exe..." disabled />
+        <button id="btn-browse-java" class="btn btn-secondary btn-sm" type="button" disabled>Browse</button>
+        <button id="btn-test-java" class="btn btn-secondary btn-sm" type="button">Test Java</button>
+      </div>
+      <p id="set-java-status" class="java-status mb-8"></p>
+
+      <!-- CurseForge API Key (optional, for CurseForge mod search only) -->
+      <div class="mb-10">
+        <label class="setting-label setting-label-sm mb-4" for="set-cf-key">CurseForge API Key (optional)</label>
+        <input id="set-cf-key" class="input input-sm" type="password" placeholder="Optional CurseForge API key for mod browsing..." />
+      </div>
+
+      <!-- AI Modpack Verification -->
+      <div class="settings-ai-advanced mb-12">
+        <div class="settings-ai-summary">AI Modpack Verification</div>
+        <div class="settings-ai-body">
+          <div class="settings-ai-checks">
+            <label class="ai-quest-check settings-check-left" title="Run a headless Minecraft test server in a cached sandbox to catch mod and recipe crashes before install (requires Minecraft EULA acceptance).">
+              <input id="cb-set-allow-server" type="checkbox" />
+              <span>Allow test server (S1)</span>
+            </label>
+            <label class="ai-quest-check settings-check-left" title="Launch a real Minecraft client in a temporary copy and auto-join a test world to catch rendering and world-join crashes.">
+              <input id="cb-set-deep-check" type="checkbox" />
+              <span>Deep check (S2)</span>
+            </label>
+            <label class="ai-count-wrap" title="Maximum automatic repair iterations when smoke tests find a mod conflict (1 to 8).">
+              <span class="micro-label">Repair iters:</span>
+              <input id="set-ai-max-iters" class="input input-sm settings-iters-input" type="number" min="1" max="8" value="5" />
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="row-between dialog-footer">
+        <button id="btn-settings-cancel" class="btn btn-secondary btn-footer" type="button">Cancel</button>
+        <button id="btn-settings-save" class="btn btn-primary btn-footer" type="button">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== CONFIRM OVERLAY ==================== -->
+  <div id="confirm-overlay" class="overlay hidden">
+    <div class="confirm-dialog">
+      <h2 id="confirm-heading" class="dialog-title">Confirm</h2>
+      <p id="confirm-body" class="confirm-body"></p>
+      <div class="row-between dialog-footer">
+        <button id="btn-confirm-cancel" class="btn btn-secondary btn-footer" type="button">Cancel</button>
+        <button id="btn-confirm-ok" class="btn btn-danger btn-confirm-ok" type="button">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== CRASH DIAGNOSTICS OVERLAY ==================== -->
+  <div id="crash-overlay" class="overlay hidden">
+    <div class="crash-dialog">
+      <div class="row-between mb-4">
+        <h2 id="crash-category" class="crash-title">Minecraft Launch Error</h2>
+        <span id="crash-exit-code" class="badge-muted"></span>
+      </div>
+      <p id="crash-summary" class="crash-summary"></p>
+
+      <textarea id="crash-details" class="crash-textbox" readonly spellcheck="false"></textarea>
+      <p id="crash-feedback" class="crash-feedback"></p>
+
+      <div class="crash-actions">
+        <div class="crash-actions-left">
+          <button id="btn-crash-open-log" class="btn btn-secondary btn-sm" type="button">Open log</button>
+          <button id="btn-crash-copy-log" class="btn btn-secondary btn-sm" type="button">Copy log</button>
+          <button id="btn-crash-open-report" class="btn btn-secondary btn-sm" type="button">Open crash report</button>
+        </div>
+        <div class="crash-actions-right">
+          <button id="btn-crash-no-mods" class="btn btn-primary btn-sm hidden" type="button">Launch without mods</button>
+          <button id="btn-crash-close" class="btn btn-secondary btn-sm" type="button">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  
+  <!-- ==================== MINECRAFT EULA CONSENT OVERLAY ==================== -->
+  <div id="eula-overlay" class="overlay hidden">
+    <div class="confirm-dialog">
+      <h2 class="dialog-title">Minecraft Server EULA</h2>
+      <p class="confirm-body">
+        Enabling <strong>Allow test server (S1)</strong> lets flyLauncher run a temporary headless Minecraft server (no GPU) to verify that generated modpacks boot cleanly without crashes.
+        By clicking <strong>Accept EULA</strong>, you agree to the official Minecraft End User License Agreement so the test server can write <code>eula=true</code> inside temporary test folders.
+      </p>
+      <div class="row-between dialog-footer">
+        <button id="btn-eula-read" class="btn btn-secondary btn-sm" type="button">Read EULA</button>
+        <div class="crash-actions-right">
+          <button id="btn-eula-cancel" class="btn btn-secondary btn-sm" type="button">Cancel</button>
+          <button id="btn-eula-accept" class="btn btn-primary btn-sm" type="button">Accept EULA</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ==================== ONE-TIME TEST RUN CONSENT OVERLAY ==================== -->
+  <div id="smoke-consent-overlay" class="overlay hidden">
+    <div class="confirm-dialog smoke-consent-dialog">
+      <h2 class="dialog-title">Enable test run?</h2>
+      <p class="confirm-body">
+        Before installing an AI modpack, flyLauncher can automatically boot-test it in a temporary sandbox and repair crashes before you ever launch the game. Choose how you want to verify packs (you can change this anytime in Settings):
+      </p>
+      <div class="smoke-option-list">
+        <div class="smoke-option-card">
+          <div class="smoke-option-info">
+            <strong>Headless Server Test (Recommended — S1)</strong>
+            <span>Fast background check (no game window). Requires accepting the Minecraft EULA for temporary test folders.</span>
+          </div>
+          <button id="btn-smoke-opt-server" class="btn btn-primary btn-sm" type="button">Accept EULA &amp; Enable</button>
+        </div>
+        <div class="smoke-option-card">
+          <div class="smoke-option-info">
+            <strong>Client Deep Check (No EULA — S2)</strong>
+            <span>Runs the real game in a temporary copy of the instance, watches <code>latest.log</code> &amp; <code>crash-reports</code>, and closes automatically when the main menu appears or on error. <em>Note: a game window may open briefly.</em></span>
+          </div>
+          <button id="btn-smoke-opt-client" class="btn btn-secondary btn-sm" type="button">Use Client Check</button>
+        </div>
+      </div>
+      <div class="row-between dialog-footer">
+        <button id="btn-smoke-eula-read" class="btn btn-secondary btn-sm" type="button">Read EULA</button>
+        <div class="crash-actions-right">
+          <button id="btn-smoke-opt-cancel" class="btn btn-secondary btn-sm" type="button">Cancel</button>
+          <button id="btn-smoke-opt-skip" class="btn btn-secondary btn-sm" type="button">Skip (Unverified)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
