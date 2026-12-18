@@ -1,6 +1,0 @@
-name = "flylauncher-ai-proxy"
-main = "cloudflare-worker.js"
-compatibility_date = "2026-01-01"
-
-[vars]
-DEFAULT_MODEL = "gemini-2.5-flash"
